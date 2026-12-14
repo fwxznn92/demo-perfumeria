@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aroma Austral | Perfumería</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Encabezado -->
+  <header class="header">
+    <h1 class="logo">Aroma Austral</h1>
+    <p class="lema">Perfumería fina</p>
+  </header>
+
+  <main class="contenedor">
+    <!-- Buscador -->
+    <section class="buscador" aria-label="Buscar perfumes">
+      <input type="search" id="buscador" placeholder="Buscar perfume, marca o notas..." aria-label="Buscar perfumes">
+    </section>
+
+    <!-- Botones de categoría -->
+    <nav class="categorias" aria-label="Categorías">
+      <button class="categoria-btn activo" data-categoria="Todos">Todos</button>
+      <button class="categoria-btn" data-categoria="Hombre">Hombre</button>
+      <button class="categoria-btn" data-categoria="Mujer">Mujer</button>
+      <button class="categoria-btn" data-categoria="Unisex">Unisex</button>
+      <button class="categoria-btn" data-categoria="Árabes">Árabes</button>
+    </nav>
+
+    <!-- Grilla de productos (vacía; se llenará con JS en la Fase 2) -->
+    <section id="productos" class="grilla" aria-live="polite"></section>
+  </main>
+
+  <!-- Botón flotante del carrito -->
+  <button id="btn-carrito" class="carrito-flotante" aria-label="Abrir carrito">
+    <span aria-hidden="true">🛍</span>
+    <span id="carrito-contador" class="carrito-contador">0</span>
+  </button>
+
+  <!-- Fondo oscuro tras el panel (oculto) -->
+  <div id="overlay" class="overlay" hidden></div>
+
+  <!-- Panel del carrito (maqueta oculta) -->
+  <aside id="panel-carrito" class="panel-carrito" aria-label="Carrito de compras" hidden>
+    <div class="panel-cabecera">
+      <h2>Tu carrito</h2>
+      <button id="cerrar-carrito" class="cerrar" aria-label="Cerrar carrito">&times;</button>
+    </div>
+    <div id="carrito-items" class="carrito-items">
+      <p class="carrito-vacio">Tu carrito está vacío.</p>
+    </div>
+    <div class="panel-pie">
+      <div class="total">
+        <span>Total</span>
+        <strong id="carrito-total">$0</strong>
+      </div>
+      <button id="btn-confirmar" class="btn-confirmar">Confirmar pedido por WhatsApp</button>
+    </div>
+  </aside>
+
+  <!-- Scripts de datos (la lógica app.js se agregará en fases posteriores) -->
+  <script src="config.js"></script>
+  <script src="productos.js"></script>
+</body>
+</html>
