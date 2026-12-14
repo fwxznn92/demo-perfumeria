@@ -89,6 +89,14 @@ body {
   min-height: 120px;
 }
 
+/* Mensaje cuando no hay resultados (ocupa todo el ancho de la grilla) */
+.sin-resultados {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--gris);
+  padding: 40px 16px;
+}
+
 /* Estilos de tarjeta (se usarán cuando JS las genere en la Fase 2) */
 .tarjeta {
   background: var(--marfil);

@@ -24,6 +24,6 @@ Construir un catálogo web mobile-first para una perfumería demo ("Aroma Austra
 
 ## Fases de Desarrollo
 - [x] **Fase 1 (Maqueta y Datos):** Crear `config.js`, `productos.js` (con 8 perfumes variados de ejemplo) y la estructura visual estática en `index.html` y `styles.css` (sin lógica JS todavía).
-- [ ] **Fase 2 (Catálogo Dinámico y Filtros):** Crear `app.js` para pintar las tarjetas desde `productos.js` y activar el buscador en tiempo real + filtro por categorías (`Todos`, `Hombre`, `Mujer`, `Unisex`, `Árabes`).
+- [x] **Fase 2 (Catálogo Dinámico y Filtros):** Crear `app.js` para pintar las tarjetas desde `productos.js` y activar el buscador en tiempo real + filtro por categorías (`Todos`, `Hombre`, `Mujer`, `Unisex`, `Árabes`).
 - [ ] **Fase 3 (Carrito en Memoria):** Programar en `app.js` la apertura/cierre del panel del carrito, agregar productos, sumar/restar cantidades, eliminar ítems y calcular el total en CLP.
 - [ ] **Fase 4 (Checkout a WhatsApp y Pulido):** Conectar el botón de confirmar pedido para armar el texto resumen con los productos y total, codificarlo con `encodeURIComponent` y abrir WhatsApp usando los datos de `config.js`.
