@@ -6,9 +6,11 @@ const grilla = document.getElementById("productos");
 const inputBuscador = document.getElementById("buscador");
 const botonesCategoria = document.querySelectorAll(".categoria-btn");
 
-// ===== Estado de los filtros =====
+// ===== Estado de la aplicación =====
 let categoriaActiva = "Todos";
 let textoBusqueda = "";
+// Carrito en memoria: cada ítem tiene { id, cantidad } (se reinicia al recargar)
+let carrito = [];
 
 // Formatea un número como pesos chilenos, ej: 39990 -> "$39.990"
 function formatearPrecio(valor) {
@@ -46,6 +48,26 @@ function obtenerProductosFiltrados() {
   });
 }
 
+// Devuelve la cantidad actual de un perfume en el carrito (0 si no está)
+function obtenerCantidadEnCarrito(id) {
+  const item = carrito.find((i) => i.id === id);
+  return item ? item.cantidad : 0;
+}
+
+// Genera el botón "Agregar al carrito" o el selector compacto (- cantidad +)
+function crearControlTarjeta(id) {
+  const cantidad = obtenerCantidadEnCarrito(id);
+  if (cantidad === 0) {
+    return `<button class="tarjeta-btn" type="button" data-accion="agregar">Agregar al carrito</button>`;
+  }
+  return `
+    <div class="tarjeta-selector" role="group" aria-label="Cantidad en el carrito">
+      <button type="button" class="selector-btn" data-accion="restar" aria-label="Restar una unidad">−</button>
+      <span class="selector-cantidad">${cantidad}</span>
+      <button type="button" class="selector-btn" data-accion="sumar" aria-label="Sumar una unidad">+</button>
+    </div>`;
+}
+
 // Genera el HTML de una tarjeta de producto
 function crearTarjeta(p) {
   return `
@@ -56,8 +78,7 @@ function crearTarjeta(p) {
         <h3 class="tarjeta-nombre">${escaparHTML(p.nombre)} · ${p.ml} ml</h3>
         <p class="tarjeta-notas">${escaparHTML(p.notas)}</p>
         <span class="tarjeta-precio">${formatearPrecio(p.precio)}</span>
-        <!-- Sin acción por ahora: se conectará en la Fase 3 -->
-        <button class="tarjeta-btn" type="button">Agregar al carrito</button>
+        <div class="tarjeta-accion">${crearControlTarjeta(p.id)}</div>
       </div>
     </article>`;
 }
@@ -101,9 +122,6 @@ renderizarProductos();
 // =====================================================================
 // FASE 3: Carrito en memoria (se pierde al recargar la página)
 // =====================================================================
-
-// Cada ítem: { id, cantidad }. Los datos del producto se buscan en PRODUCTOS.
-let carrito = [];
 
 // ===== Referencias al DOM del carrito =====
 const btnCarrito = document.getElementById("btn-carrito");
@@ -155,15 +173,28 @@ function mostrarPanel(abrir) {
   overlay.hidden = !abrir;
 }
 
-// Pinta el panel, el contador, el total y el estado del botón de confirmar
+// Sincroniza el botón/selector de cada tarjeta visible con el estado del carrito
+function sincronizarTarjetas() {
+  grilla.querySelectorAll(".tarjeta").forEach((tarjeta) => {
+    const id = Number(tarjeta.dataset.id);
+    const contenedor = tarjeta.querySelector(".tarjeta-accion");
+    if (contenedor) {
+      contenedor.innerHTML = crearControlTarjeta(id);
+    }
+  });
+}
+
+// Pinta el panel, el contador, el total, el botón de confirmar y las tarjetas
 function renderizarCarrito() {
   const cantidadTotal = carrito.reduce((suma, i) => suma + i.cantidad, 0);
   const total = carrito.reduce((suma, i) => suma + obtenerProducto(i.id).precio * i.cantidad, 0);
 
   contadorCarrito.textContent = cantidadTotal;
   totalCarrito.textContent = formatearPrecio(total);
-  // Deshabilitado si el carrito está vacío (la lógica de envío llega en la Fase 4)
+  // Deshabilitado si el carrito está vacío
   btnConfirmar.disabled = carrito.length === 0;
+  // Mantiene sincronizadas las tarjetas visibles aunque el cambio venga del panel lateral
+  sincronizarTarjetas();
 
   if (carrito.length === 0) {
     contenedorItems.innerHTML = `<p class="carrito-vacio">Tu carrito está vacío 🌸<br>Agrega tu perfume favorito.</p>`;
@@ -193,20 +224,16 @@ function renderizarCarrito() {
 
 // ===== Eventos del carrito =====
 
-// Botones "Agregar al carrito" (delegación de eventos sobre la grilla)
+// Controles de las tarjetas: agregar, sumar (+) y restar (-) en línea
 grilla.addEventListener("click", (e) => {
-  const boton = e.target.closest(".tarjeta-btn");
+  const boton = e.target.closest("button[data-accion]");
   if (!boton) return;
-  agregarAlCarrito(Number(boton.closest(".tarjeta").dataset.id));
+  const id = Number(boton.closest(".tarjeta").dataset.id);
+  const accion = boton.dataset.accion;
 
-  // Confirmación visual (Fase 4): el botón dice "Agregado ✓" por un instante
-  boton.textContent = "Agregado ✓";
-  boton.classList.add("agregado");
-  clearTimeout(boton.temporizador); // evita que clics rápidos acorten el aviso
-  boton.temporizador = setTimeout(() => {
-    boton.textContent = "Agregar al carrito";
-    boton.classList.remove("agregado");
-  }, 1200);
+  if (accion === "agregar") agregarAlCarrito(id);
+  else if (accion === "sumar") cambiarCantidad(id, 1);
+  else if (accion === "restar") cambiarCantidad(id, -1);
 });
 
 // Botones +, - y eliminar dentro del panel
