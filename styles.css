@@ -89,12 +89,17 @@ body {
   min-height: 120px;
 }
 
-/* Mensaje cuando no hay resultados (ocupa todo el ancho de la grilla) */
-.sin-resultados {
+/* Mensajes de estado dentro de la grilla (cargando / sin resultados) */
+.sin-resultados,
+.cargando {
   grid-column: 1 / -1;
   text-align: center;
   color: var(--gris);
   padding: 40px 16px;
+}
+.cargando {
+  font-style: italic;
+  letter-spacing: 0.5px;
 }
 
 /* Estilos de tarjeta (se usarán cuando JS las genere en la Fase 2) */
@@ -106,12 +111,83 @@ body {
   display: flex;
   flex-direction: column;
 }
-.tarjeta img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.tarjeta-imagen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--crema);
+}
+.tarjeta-imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Etiquetas sobre la imagen (Oferta, Últimas unidades, Agotado) */
+.tarjeta-etiquetas {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: calc(100% - 16px);
+}
+.etiqueta {
+  padding: 3px 8px;
+  font-size: 0.7rem;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  border-radius: 4px;
+  line-height: 1.2;
+}
+.etiqueta-oferta {
+  background: var(--dorado);
+  color: var(--marfil);
+}
+.etiqueta-urgencia {
+  background: rgba(34, 32, 32, 0.85);
+  color: var(--dorado-claro);
+  border: 1px solid var(--dorado);
+}
+.etiqueta-agotado {
+  background: rgba(34, 32, 32, 0.85);
+  color: var(--marfil);
+}
+
+/* Estado Agotado: atenúa visualmente la imagen y la tarjeta */
+.tarjeta.agotado {
+  opacity: 0.72;
+}
+.tarjeta.agotado .tarjeta-imagen img {
+  filter: grayscale(65%);
+  opacity: 0.7;
+}
+
 .tarjeta-info { padding: 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .tarjeta-marca { font-size: 0.75rem; color: var(--dorado); text-transform: uppercase; letter-spacing: 1px; }
 .tarjeta-nombre { font-size: 1rem; }
+.tarjeta-formato { font-size: 0.78rem; color: var(--gris); font-style: italic; }
 .tarjeta-notas { font-size: 0.8rem; color: var(--gris); }
-.tarjeta-precio { font-weight: bold; margin-top: auto; }
+.tarjeta-precios {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tarjeta-precio { font-weight: bold; }
+.tarjeta-precio-anterior {
+  font-size: 0.82rem;
+  color: var(--gris);
+  text-decoration: line-through;
+}
+.tarjeta-precio-oferta {
+  color: var(--dorado);
+  font-weight: bold;
+}
 .tarjeta-accion {
   margin-top: 6px;
 }
@@ -128,9 +204,14 @@ body {
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
-.tarjeta-btn:hover {
+.tarjeta-btn:hover:not(:disabled) {
   background: var(--dorado);
   color: var(--marfil);
+}
+.tarjeta-btn:disabled {
+  background: var(--borde);
+  color: var(--gris);
+  cursor: not-allowed;
 }
 
 /* Selector de cantidad en línea (misma altura que .tarjeta-btn) */
