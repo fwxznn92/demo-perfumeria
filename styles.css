@@ -242,3 +242,7 @@ body {
 }
 .carrito-eliminar { align-self: flex-start; background: none; border: none; font-size: 1.1rem; cursor: pointer; }
 .btn-confirmar:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ===== Confirmación "Agregado ✓" (Fase 4) ===== */
+.tarjeta-btn { transition: background 0.2s, color 0.2s; }
+.tarjeta-btn.agregado { background: var(--dorado); color: var(--marfil); }

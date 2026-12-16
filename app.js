@@ -198,6 +198,15 @@ grilla.addEventListener("click", (e) => {
   const boton = e.target.closest(".tarjeta-btn");
   if (!boton) return;
   agregarAlCarrito(Number(boton.closest(".tarjeta").dataset.id));
+
+  // Confirmación visual (Fase 4): el botón dice "Agregado ✓" por un instante
+  boton.textContent = "Agregado ✓";
+  boton.classList.add("agregado");
+  clearTimeout(boton.temporizador); // evita que clics rápidos acorten el aviso
+  boton.temporizador = setTimeout(() => {
+    boton.textContent = "Agregar al carrito";
+    boton.classList.remove("agregado");
+  }, 1200);
 });
 
 // Botones +, - y eliminar dentro del panel
@@ -218,3 +227,26 @@ overlay.addEventListener("click", () => mostrarPanel(false));
 
 // Estado inicial del carrito
 renderizarCarrito();
+
+// =====================================================================
+// FASE 4: Checkout a WhatsApp
+// =====================================================================
+
+// Arma el texto del pedido con saludo, detalle de cada perfume y total en CLP
+function construirMensajeWhatsapp() {
+  const lineas = carrito.map((i) => {
+    const p = obtenerProducto(i.id);
+    return `• ${i.cantidad} x ${p.nombre} (${p.ml} ml) - ${formatearPrecio(p.precio * i.cantidad)}`;
+  });
+  const total = carrito.reduce((suma, i) => suma + obtenerProducto(i.id).precio * i.cantidad, 0);
+
+  return `${CONFIG.mensajeSaludo}\n\n${lineas.join("\n")}\n\n*Total: ${formatearPrecio(total)}*`;
+}
+
+// Al confirmar, abre WhatsApp en una pestaña nueva con el mensaje codificado
+btnConfirmar.addEventListener("click", () => {
+  if (carrito.length === 0) return; // seguridad extra: el botón ya está deshabilitado
+  const texto = encodeURIComponent(construirMensajeWhatsapp());
+  const url = `https://wa.me/${CONFIG.telefonoWhatsapp}?text=${texto}`;
+  window.open(url, "_blank", "noopener");
+});
